@@ -1,0 +1,23 @@
+# Manuell backup: Actions → Sync coupons → Run workflow
+# Sätt secrets: PRODUCTION_URL (https://…vercel.app), COUPON_SYNC_SECRET
+name: Sync coupons (manual)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping sync endpoint
+        env:
+          URL: ${{ secrets.PRODUCTION_URL }}
+          SECRET: ${{ secrets.COUPON_SYNC_SECRET }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$SECRET" ]; then
+            echo "Lägg till GitHub secrets: PRODUCTION_URL och COUPON_SYNC_SECRET"
+            exit 1
+          fi
+          curl -fsS -X GET "${URL%/}/api/cron/sync-coupons" \
+            -H "Authorization: Bearer ${SECRET}" \
+            -H "Accept: application/json"
