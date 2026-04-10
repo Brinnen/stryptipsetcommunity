@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { SvenskaSpelCoupon } from "@/lib/svenskaspel/types";
+import type { CouponDataPayload } from "@/lib/coupon/types";
 import type { TipsProductSlug } from "@/lib/svenskaspel/urls";
 
 type Pick = "1" | "X" | "2";
 
 export function CouponPlayground() {
   const [product, setProduct] = useState<TipsProductSlug>("stryktipset");
-  const [data, setData] = useState<SvenskaSpelCoupon | null>(null);
+  const [data, setData] = useState<CouponDataPayload | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [picks, setPicks] = useState<Partial<Record<number, Pick>>>({});
@@ -17,9 +17,9 @@ export function CouponPlayground() {
     let cancelled = false;
     setLoading(true);
     setErr(null);
-    fetch(`/api/coupon/${product}`)
+    fetch(`/api/coupon-data/${product}`)
       .then(async (r) => {
-        const j = (await r.json()) as SvenskaSpelCoupon | { error: string };
+        const j = (await r.json()) as CouponDataPayload | { error: string };
         if (!r.ok && "error" in j) throw new Error(j.error);
         if ("error" in j) throw new Error(j.error);
         if (!cancelled) setData(j);
@@ -73,7 +73,7 @@ export function CouponPlayground() {
 
       {loading && (
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Hämtar kupong från Svenska Spel…
+          Hämtar kupong…
         </p>
       )}
       {err && (
@@ -87,6 +87,12 @@ export function CouponPlayground() {
           <header className="space-y-1 border-b border-zinc-200 pb-4 dark:border-zinc-800">
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
               {data.productName} · dragning {data.drawNumber}
+              {" · "}
+              <span className="rounded bg-zinc-200 px-1.5 py-0.5 text-xs dark:bg-zinc-800">
+                {data.dataSource === "database"
+                  ? "Databas + API"
+                  : "Live (ej synkad)"}
+              </span>
             </p>
             {data.drawComment && (
               <p className="font-medium text-zinc-900 dark:text-zinc-50">
@@ -137,6 +143,16 @@ export function CouponPlayground() {
                       <p className="text-xs text-amber-700 dark:text-amber-400">
                         Inställd / ogiltig
                       </p>
+                    )}
+                    {Object.keys(m.enrichment).length > 0 && (
+                      <details className="mt-2 text-left">
+                        <summary className="cursor-pointer text-xs text-emerald-700 dark:text-emerald-400">
+                          Visa API-/databasdata för matchen
+                        </summary>
+                        <pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-zinc-100 p-3 text-[10px] leading-tight text-zinc-800 dark:bg-black dark:text-zinc-300">
+                          {JSON.stringify(m.enrichment, null, 2)}
+                        </pre>
+                      </details>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2">
