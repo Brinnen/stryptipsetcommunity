@@ -5,9 +5,7 @@
 #   Om du la samma namn under **Variables** läses det också (mindre säkert — flytta till Secrets).
 #   PRODUCTION_URL — valfritt; annars används standard-URL i workflowen.
 #
-# Om hemligheten bara finns i ett **Environment** (t.ex. production): lägg till
-#   environment: production
-# på jobbet "sync" (byt namn till ditt environment).
+# COUPON_SYNC_SECRET ligger i environment **Production** — jobbet måste ha environment: Production.
 #
 # Annat: Dependabot/Codespaces-secrets syns inte här; org-secret måste gälla detta repo.
 name: Sync coupons
@@ -21,6 +19,8 @@ on:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # Krävs så att secrets under Environment "Production" (t.ex. COUPON_SYNC_SECRET) exponeras
+    environment: Production
     steps:
       - name: GET /api/cron/sync-coupons
         env:
