@@ -33,8 +33,29 @@ jobs:
             echo "::error::Hittar inte COUPON_SYNC_SECRET/CRON_SECRET. Lägg token under Actions → **Secrets** (inte bara Dependabot). Om du använder Environment-secrets: sätt environment: på jobbet."
             exit 1
           fi
+          # Trimma radslut/mellanslag som ofta följer med vid copy-paste av secrets
+          SECRET=$(printf '%s' "$SECRET" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/\r$//')
           BASE="${URL%/}"
           echo "Calling ${BASE}/api/cron/sync-coupons"
-          curl -fsS -X GET "${BASE}/api/cron/sync-coupons" \
+          code=$(curl -sS -w "%{http_code}" -o /tmp/sync-body \
+            -X GET "${BASE}/api/cron/sync-coupons" \
             -H "Authorization: Bearer ${SECRET}" \
-            -H "Accept: application/json"
+            -H "Accept: application/json")
+          cat /tmp/sync-body
+          echo ""
+          echo "HTTP ${code}"
+          case "$code" in
+            200|207) exit 0 ;;
+            401)
+              echo "::error::401 — token matchar inte Vercel. Sätt samma värde som COUPON_SYNC_SECRET eller CRON_SECRET i Vercel (om båda finns måste GitHub-token vara en av dem)."
+              exit 1
+              ;;
+            503)
+              echo "::error::503 — Vercel saknar COUPON_SYNC_SECRET/CRON_SECRET i Project → Settings → Environment Variables."
+              exit 1
+              ;;
+            *)
+              echo "::error::Oväntat HTTP-svar ${code}"
+              exit 1
+              ;;
+          esac

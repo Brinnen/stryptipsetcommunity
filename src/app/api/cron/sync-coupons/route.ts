@@ -14,11 +14,11 @@ export const maxDuration = 10;
  * Manuellt test: samma Bearer som COUPON_SYNC_SECRET funkar också.
  */
 export async function GET(request: Request) {
-  const cronSecret = process.env.CRON_SECRET;
-  const syncSecret = process.env.COUPON_SYNC_SECRET;
-  const expected = cronSecret ?? syncSecret;
+  const validTokens = [process.env.CRON_SECRET, process.env.COUPON_SYNC_SECRET].filter(
+    (v): v is string => Boolean(v),
+  );
 
-  if (!expected) {
+  if (validTokens.length === 0) {
     return NextResponse.json(
       { error: "Sätt CRON_SECRET eller COUPON_SYNC_SECRET i miljön" },
       { status: 503 },
@@ -26,8 +26,9 @@ export async function GET(request: Request) {
   }
 
   const auth = request.headers.get("authorization");
-  const token = auth?.startsWith("Bearer ") ? auth.slice(7) : null;
-  if (token !== expected) {
+  const raw = auth?.startsWith("Bearer ") ? auth.slice(7) : null;
+  const token = raw?.trim() ?? null;
+  if (!token || !validTokens.includes(token)) {
     return NextResponse.json({ error: "Otillåtet" }, { status: 401 });
   }
 
