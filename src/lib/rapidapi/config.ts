@@ -1,4 +1,6 @@
-/** API-Football (api-sports) — samma endpoints som vår klient (`/teams`, `/fixtures`, …). */
+/**
+ * API-Football (api-sports). Creativesdev "Free API Live Football Data" har andra REST-vägar — använd inte den hosten här.
+ */
 export const RAPIDAPI_FOOTBALL_HOST =
   process.env.RAPIDAPI_FOOTBALL_HOST ?? "v3.football.api-sports.io";
 
