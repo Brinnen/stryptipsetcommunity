@@ -34,11 +34,13 @@ export async function rapidApiGet(
   return res.json() as unknown;
 }
 
-/** API-Football v3-lik payload: { response: T[] } eller rå array. */
+/** Vanliga former: { response }, { data }, { results }, eller rå array. */
 export function unwrapResponse<T = unknown>(body: unknown): T[] {
   if (!body || typeof body !== "object") return [];
   const o = body as RapidJson;
   if (Array.isArray(o.response)) return o.response as T[];
+  if (Array.isArray(o.data)) return o.data as T[];
+  if (Array.isArray(o.results)) return o.results as T[];
   if (Array.isArray(body)) return body as T[];
   return [];
 }

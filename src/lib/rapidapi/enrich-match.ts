@@ -1,8 +1,10 @@
 import type { MatchEnrichment } from "@/lib/coupon/types";
 import type { CouponMatch } from "@/lib/svenskaspel/types";
+import { RAPIDAPI_PATH_PREFIX } from "./config";
 import { rapidApiGet, unwrapResponse } from "./client";
 
-const V3 = "/api/v3";
+const p = (path: string) =>
+  `${RAPIDAPI_PATH_PREFIX}${path.startsWith("/") ? path : `/${path}`}`;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -18,8 +20,14 @@ function parseHomeAway(label: string): { home: string; away: string } | null {
 type TeamRow = { team?: { id?: number; name?: string } };
 
 function firstTeamId(searchBody: unknown): number | null {
-  const rows = unwrapResponse<TeamRow>(searchBody);
-  const id = rows[0]?.team?.id;
+  const rows = unwrapResponse<TeamRow | { id?: number; team?: { id?: number } }>(
+    searchBody,
+  );
+  const row = rows[0];
+  if (!row || typeof row !== "object") return null;
+  const nested = "team" in row ? row.team?.id : undefined;
+  const flat = "id" in row ? (row as { id?: number }).id : undefined;
+  const id = typeof nested === "number" ? nested : flat;
   return typeof id === "number" ? id : null;
 }
 
@@ -53,7 +61,7 @@ async function safe<T>(
 }
 
 /**
- * Hämtar så mycket som möjligt kring en kupongrad från RapidAPI (API v3-stil).
+ * Hämtar så mycket som möjligt kring en kupongrad från RapidAPI (API-Football-lik + rotvägar för Free API Live Football Data).
  * Misslyckade delar loggas i enrichment.partial under nyckeln `_errors`.
  */
 export async function enrichCouponMatch(
@@ -66,10 +74,10 @@ export async function enrichCouponMatch(
 
   const datePrefix = match.matchStart ? match.matchStart.slice(0, 10) : null;
 
-  const homeSearch = await rapidApiGet(`${V3}/teams`, {
+  const homeSearch = await rapidApiGet(p("/teams"), {
     search: names.home,
   });
-  const awaySearch = await rapidApiGet(`${V3}/teams`, {
+  const awaySearch = await rapidApiGet(p("/teams"), {
     search: names.away,
   });
   await sleep(150);
@@ -91,7 +99,7 @@ export async function enrichCouponMatch(
     return out;
   }
 
-  const h2h = await rapidApiGet(`${V3}/fixtures`, {
+  const h2h = await rapidApiGet(p("/fixtures"), {
     h2h: `${homeId}-${awayId}`,
     last: 15,
   });
@@ -116,31 +124,31 @@ export async function enrichCouponMatch(
   out.leagueId = fx?.league?.id ?? null;
 
   const fixtureDetail = await safe("fixture", () =>
-    rapidApiGet(`${V3}/fixtures`, { id: fixtureId }),
+    rapidApiGet(p("/fixtures"), { id: fixtureId }),
   );
   await sleep(120);
   const lineups = await safe("lineups", () =>
-    rapidApiGet(`${V3}/fixtures/lineups`, { fixture: fixtureId }),
+    rapidApiGet(p("/fixtures/lineups"), { fixture: fixtureId }),
   );
   await sleep(120);
   const odds = await safe("odds", () =>
-    rapidApiGet(`${V3}/odds`, { fixture: fixtureId }),
+    rapidApiGet(p("/odds"), { fixture: fixtureId }),
   );
   await sleep(120);
   const predictions = await safe("predictions", () =>
-    rapidApiGet(`${V3}/predictions`, { fixture: fixtureId }),
+    rapidApiGet(p("/predictions"), { fixture: fixtureId }),
   );
   await sleep(120);
   const statistics = await safe("statistics", () =>
-    rapidApiGet(`${V3}/fixtures/statistics`, { fixture: fixtureId }),
+    rapidApiGet(p("/fixtures/statistics"), { fixture: fixtureId }),
   );
   await sleep(120);
   const events = await safe("events", () =>
-    rapidApiGet(`${V3}/fixtures/events`, { fixture: fixtureId }),
+    rapidApiGet(p("/fixtures/events"), { fixture: fixtureId }),
   );
   await sleep(120);
   const players = await safe("players", () =>
-    rapidApiGet(`${V3}/fixtures/players`, { fixture: fixtureId }),
+    rapidApiGet(p("/fixtures/players"), { fixture: fixtureId }),
   );
 
   const partial: Record<string, unknown> = {
