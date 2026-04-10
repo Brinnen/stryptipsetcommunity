@@ -1,12 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CouponPlayground } from "@/components/CouponPlayground";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+
+export const metadata: Metadata = {
+  title: "Kupongbyggare",
+  description:
+    "Bygg din Stryktips- eller Europatipsrad med 1X2 per match — samma uppställning som på kupongen.",
+  alternates: { canonical: "/kupong" },
+};
 
 export default function KupongPage() {
   return (
     <div className="flex min-h-full flex-col bg-zinc-50 dark:bg-zinc-950">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="text-sm text-emerald-700 hover:underline dark:text-emerald-400"
@@ -25,6 +34,7 @@ export default function KupongPage() {
           <CouponPlayground />
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

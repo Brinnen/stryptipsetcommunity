@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fafafa;
+  --foreground: #0a0a0a;
+  --portal-accent: #059669;
+  --portal-accent-muted: rgba(5, 150, 105, 0.12);
+  --ring-focus: #059669;
 }
 
 @theme inline {
@@ -14,13 +17,36 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #09090b;
+    --foreground: #fafafa;
+    --portal-accent-muted: rgba(16, 185, 129, 0.15);
   }
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--portal-accent-muted);
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring-focus);
+  outline-offset: 2px;
+}
+
+.portal-grid-bg {
+  background-image:
+    linear-gradient(to bottom, var(--background) 0%, transparent 100%),
+    radial-gradient(ellipse 80% 50% at 50% -20%, var(--portal-accent-muted), transparent);
 }
