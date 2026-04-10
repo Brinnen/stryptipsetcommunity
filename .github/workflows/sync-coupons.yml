@@ -1,9 +1,8 @@
 # Schemalagd synk utan vercel.json (som bröt deploys på Hobby).
 #
 # Repo → Settings → Secrets and variables → Actions:
-#   Secrets (namn måste stämma exakt, skiftlägeskänsligt):
-#     PRODUCTION_URL  ELLER  lägg publika URL:en under fliken "Variables" som PRODUCTION_URL
-#     COUPON_SYNC_SECRET  ELLER  CRON_SECRET  (samma värde som i Vercel för den hemligheten)
+#   COUPON_SYNC_SECRET  ELLER  CRON_SECRET  (samma värde som i Vercel)
+#   PRODUCTION_URL — valfritt; om det saknas används standard-URL nedan (ändra vid fork/staging).
 #
 # Vanliga orsaker till tomma värden: hemlighet lagd under "Dependabot" eller "Codespaces"
 # istället för "Actions"; org-hemlighet som inte är kopplad till det här repot.
@@ -21,15 +20,10 @@ jobs:
     steps:
       - name: GET /api/cron/sync-coupons
         env:
-          # URL får ligga som Repository variable (öppen ändå)
-          URL: ${{ secrets.PRODUCTION_URL || vars.PRODUCTION_URL }}
+          URL: ${{ secrets.PRODUCTION_URL || vars.PRODUCTION_URL || 'https://stryptipsetcommunity.vercel.app' }}
           SECRET: ${{ secrets.COUPON_SYNC_SECRET || secrets.CRON_SECRET }}
         run: |
           set -e
-          if [ -z "$URL" ]; then
-            echo "::error::Saknar PRODUCTION_URL. Lägg den under Actions → Secrets eller Variables (exakt namn PRODUCTION_URL)."
-            exit 1
-          fi
           if [ -z "$SECRET" ]; then
             echo "::error::Saknar hemlighet: lägg COUPON_SYNC_SECRET eller CRON_SECRET (samma som i Vercel)."
             exit 1
