@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CouponPlayground } from "@/components/CouponPlayground";
 import { SiteHeader } from "@/components/SiteHeader";
 
 export default function KupongPage() {
@@ -16,10 +17,13 @@ export default function KupongPage() {
           Kupongbyggare
         </h1>
         <p className="mt-2 max-w-xl text-zinc-600 dark:text-zinc-400">
-          Här bygger du din rad (1–X per match), sparar utkast och kan visa upp
-          för communityt — kommer i nästa iteration tillsammans med Supabase-
-          datamodell.
+          Här hämtas veckans matcher från samma kupong som Svenska Spel visar.
+          Välj 1, X eller 2 per rad — sparande till konto kommer med databas
+          senare.
         </p>
+        <div className="mt-8">
+          <CouponPlayground />
+        </div>
       </main>
     </div>
   );
