@@ -1,11 +1,11 @@
+/** API-Football (api-sports) — samma endpoints som vår klient (`/teams`, `/fixtures`, …). */
 export const RAPIDAPI_FOOTBALL_HOST =
-  process.env.RAPIDAPI_FOOTBALL_HOST ??
-  "free-api-live-football-data.p.rapidapi.com";
+  process.env.RAPIDAPI_FOOTBALL_HOST ?? "v3.football.api-sports.io";
 
 /**
  * Sökvägsprefix före /teams, /fixtures, …
- * - "" (default) — Free API Live Football Data: `/teams`, `/fixtures`, …
- * - "/api/v3" — om du byter till en API-Football-kompatibel proxy på annan host
+ * - "" (default) — API-Football v3
+ * - "/api/v3" — om din RapidAPI-proxy kräver prefix (ovanligt för api-sports)
  */
 export const RAPIDAPI_PATH_PREFIX = (
   process.env.RAPIDAPI_PATH_PREFIX ?? ""

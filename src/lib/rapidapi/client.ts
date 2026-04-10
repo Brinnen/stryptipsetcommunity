@@ -31,7 +31,15 @@ export async function rapidApiGet(
     throw new Error(`RapidAPI ${res.status}: ${t.slice(0, 200)}`);
   }
 
-  return res.json() as unknown;
+  const json = (await res.json()) as {
+    errors?: Record<string, string | string[]>;
+  };
+  const tokenErr = json.errors?.token;
+  if (typeof tokenErr === "string" && tokenErr.length) {
+    throw new Error(`RapidAPI: ${tokenErr}`);
+  }
+
+  return json as unknown;
 }
 
 /** Vanliga former: { response }, { data }, { results }, eller rå array. */

@@ -61,7 +61,7 @@ async function safe<T>(
 }
 
 /**
- * Hämtar så mycket som möjligt kring en kupongrad från RapidAPI (API-Football-lik + rotvägar för Free API Live Football Data).
+ * Hämtar så mycket som möjligt kring en kupongrad från API-Football (api-sports / v3.football.api-sports.io).
  * Misslyckade delar loggas i enrichment.partial under nyckeln `_errors`.
  */
 export async function enrichCouponMatch(
