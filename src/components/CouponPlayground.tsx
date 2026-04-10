@@ -97,8 +97,11 @@ export function CouponPlayground() {
               <p className="text-sm text-zinc-600 dark:text-zinc-400">
                 Stänger:{" "}
                 {new Date(data.regCloseTime).toLocaleString("sv-SE", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
                 })}
               </p>
             )}
@@ -122,8 +125,11 @@ export function CouponPlayground() {
                       <p className="text-xs text-zinc-500 dark:text-zinc-400">
                         {new Date(m.matchStart).toLocaleString("sv-SE", {
                           weekday: "short",
-                          dateStyle: "medium",
-                          timeStyle: "short",
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
                         })}
                       </p>
                     )}
