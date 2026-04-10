@@ -2,8 +2,11 @@ import { NextResponse } from "next/server";
 import { syncCouponProduct } from "@/lib/sync/coupon-sync";
 
 export const dynamic = "force-dynamic";
-/** Höj på Vercel Pro om synken tar lång tid (många RapidAPI-anrop). */
-export const maxDuration = 300;
+/**
+ * Hobby/Free: max 10s (Vercel). Sätt högre på Pro om synken behöver mer tid.
+ * @see https://vercel.com/docs/functions/runtimes#max-duration
+ */
+export const maxDuration = 10;
 
 /**
  * GET — anropas av Vercel Cron enligt vercel.json.
