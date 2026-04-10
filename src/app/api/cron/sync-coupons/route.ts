@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { syncCouponProduct } from "@/lib/sync/coupon-sync";
+import { isTipsProductSlug, type TipsProductSlug } from "@/lib/svenskaspel/urls";
 
 export const dynamic = "force-dynamic";
 /**
- * Hobby/Free: max 10s (Vercel). Sätt högre på Pro om synken behöver mer tid.
+ * Hobby ~10s hård gräns. Pro kan använda högre värde — en produkt per anrop (t.ex. ?product=)
+ * minskar risk för 504.
  * @see https://vercel.com/docs/functions/runtimes#max-duration
  */
-export const maxDuration = 10;
+export const maxDuration = 60;
 
 /**
  * GET — anropas av Vercel Cron enligt vercel.json.
@@ -32,9 +34,24 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Otillåtet" }, { status: 401 });
   }
 
+  const url = new URL(request.url);
+  const only = url.searchParams.get("product");
+  let products: readonly TipsProductSlug[];
+  if (only) {
+    if (!isTipsProductSlug(only)) {
+      return NextResponse.json(
+        { error: "Ogiltig product (stryktipset|europatipset)" },
+        { status: 400 },
+      );
+    }
+    products = [only];
+  } else {
+    products = ["stryktipset", "europatipset"];
+  }
+
   const results: Record<string, { ok: boolean; error?: string }> = {};
 
-  for (const product of ["stryktipset", "europatipset"] as const) {
+  for (const product of products) {
     try {
       await syncCouponProduct(product);
       results[product] = { ok: true };
@@ -48,7 +65,12 @@ export async function GET(request: Request) {
 
   const allOk = Object.values(results).every((r) => r.ok);
   return NextResponse.json(
-    { ok: allOk, results, at: new Date().toISOString() },
+    {
+      ok: allOk,
+      results,
+      at: new Date().toISOString(),
+      ...(only ? { product: only } : {}),
+    },
     { status: allOk ? 200 : 207 },
   );
 }
