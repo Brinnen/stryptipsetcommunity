@@ -1,10 +1,16 @@
-/** Publika sidor för tipsprodukter (server-side fetch). */
-export const SVENSKA_SPEL_TIPS_URL = {
-  stryktipset: "https://spela.svenskaspel.se/stryktipset",
-  europatipset: "https://spela.svenskaspel.se/europatipset",
+/** JSON API endpoints for Svenska Spel tips products (with fallbacks). */
+export const SVENSKA_SPEL_API_URLS: Record<TipsProductSlug, string[]> = {
+  stryktipset: [
+    "https://api.spela.svenskaspel.se/draw/1/stryktipset/draws",
+    "https://api.www.svenskaspel.se/draw/1/stryktipset/draws",
+  ],
+  europatipset: [
+    "https://api.spela.svenskaspel.se/draw/1/europatipset/draws",
+    "https://api.www.svenskaspel.se/draw/1/europatipset/draws",
+  ],
 } as const;
 
-export type TipsProductSlug = keyof typeof SVENSKA_SPEL_TIPS_URL;
+export type TipsProductSlug = "stryktipset" | "europatipset";
 
 export function isTipsProductSlug(s: string): s is TipsProductSlug {
   return s === "stryktipset" || s === "europatipset";

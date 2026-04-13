@@ -1,30 +1,53 @@
-import { extractTipsenPreloadedState } from "./extract-state";
-import { mapPreloadedStateToCoupon } from "./map-state";
+import { mapDrawResponseToCoupon } from "./map-state";
 import type { SvenskaSpelCoupon } from "./types";
-import { SVENSKA_SPEL_TIPS_URL, type TipsProductSlug } from "./urls";
+import { SVENSKA_SPEL_API_URLS, type TipsProductSlug } from "./urls";
 
-const FETCH_OPTS: RequestInit = {
-  headers: {
-    "User-Agent":
-      "Mozilla/5.0 (compatible; StryktipsCommunity/1.0; +community bot)",
-    Accept: "text/html,application/xhtml+xml",
-  },
-  next: { revalidate: 120 },
-};
+const TIMEOUT_MS = 5_000;
 
+/**
+ * Fetch the current coupon from Svenska Spel's public JSON draw API.
+ * Tries each fallback URL in order until one succeeds.
+ */
 export async function fetchSvenskaSpelCoupon(
   product: TipsProductSlug,
 ): Promise<SvenskaSpelCoupon> {
-  const url = SVENSKA_SPEL_TIPS_URL[product];
-  const res = await fetch(url, FETCH_OPTS);
-  if (!res.ok) {
-    throw new Error(`Svenska Spel svarade ${res.status}`);
+  const urls = SVENSKA_SPEL_API_URLS[product];
+  const errors: string[] = [];
+
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (compatible; StryktipsCommunity/1.0; +community bot)",
+          Accept: "application/json",
+        },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        next: { revalidate: 120 },
+      });
+
+      if (!res.ok) {
+        errors.push(`${url} → HTTP ${res.status}`);
+        continue;
+      }
+
+      const json: unknown = await res.json();
+      const coupon = mapDrawResponseToCoupon(json);
+
+      if (!coupon || coupon.matches.length === 0) {
+        errors.push(`${url} → Kunde inte tolka svaret (oväntad JSON-struktur)`);
+        continue;
+      }
+
+      return coupon;
+    } catch (e) {
+      errors.push(
+        `${url} → ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
   }
-  const html = await res.text();
-  const raw = extractTipsenPreloadedState(html);
-  const coupon = mapPreloadedStateToCoupon(raw);
-  if (!coupon || coupon.matches.length === 0) {
-    throw new Error("Kunde inte läsa kupongdata (sida ändrad?)");
-  }
-  return coupon;
+
+  throw new Error(
+    `Kunde inte hämta kupong för ${product}. Försökte:\n${errors.join("\n")}`,
+  );
 }
