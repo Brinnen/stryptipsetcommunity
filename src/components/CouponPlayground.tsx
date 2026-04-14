@@ -14,25 +14,29 @@ export function CouponPlayground() {
   const [picks, setPicks] = useState<Partial<Record<number, Pick>>>({});
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setErr(null);
-    fetch(`/api/coupon-data/${product}`)
+    // Fetch inside the promise chain so we don't call setState synchronously
+    // in the effect body (React 19 / Next 16 lint: set-state-in-effect).
+    const ac = new AbortController();
+
+    fetch(`/api/coupon-data/${product}`, { signal: ac.signal })
       .then(async (r) => {
         const j = (await r.json()) as CouponDataPayload | { error: string };
         if (!r.ok && "error" in j) throw new Error(j.error);
         if ("error" in j) throw new Error(j.error);
-        if (!cancelled) setData(j);
+        if (!ac.signal.aborted) {
+          setData(j);
+          setErr(null);
+          setLoading(false);
+        }
       })
       .catch((e: unknown) => {
-        if (!cancelled)
-          setErr(e instanceof Error ? e.message : "Något gick fel");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (ac.signal.aborted) return;
+        setErr(e instanceof Error ? e.message : "Något gick fel");
+        setLoading(false);
       });
+
     return () => {
-      cancelled = true;
+      ac.abort();
     };
   }, [product]);
 
